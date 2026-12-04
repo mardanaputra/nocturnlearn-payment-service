@@ -1,0 +1,836 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Nocturnlearn Payment Console</title>
+  <style>
+    :root {
+      --bg: #070b14;
+      --surface: #0f172a;
+      --surface-2: #162036;
+      --border: rgba(148, 163, 184, 0.16);
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #6366f1;
+      --accent-hover: #4f46e5;
+      --emerald: #10b981;
+      --amber: #f59e0b;
+      --rose: #ef4444;
+      --cyan: #06b6d4;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --sans: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: var(--sans);
+      background: radial-gradient(circle at 15% 0%, rgba(99, 102, 241, 0.14), transparent 40%),
+                  radial-gradient(circle at 85% 10%, rgba(16, 185, 129, 0.08), transparent 35%),
+                  var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+    }
+
+    header {
+      border-bottom: 1px solid var(--border);
+      background: rgba(7, 11, 20, 0.85);
+      backdrop-filter: blur(12px);
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+
+    .container {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 0 20px;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 14px 0;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .logo {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #6366f1, #06b6d4);
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 16px;
+      box-shadow: 0 0 24px rgba(99, 102, 241, 0.35);
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .brand span {
+      display: block;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .health-bar {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 11px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      text-decoration: none;
+    }
+
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--muted);
+    }
+    .dot.up { background: var(--emerald); box-shadow: 0 0 8px var(--emerald); }
+    .dot.down { background: var(--rose); box-shadow: 0 0 8px var(--rose); }
+
+    main {
+      padding: 24px 0 48px;
+    }
+
+    .pipeline {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 10px;
+      margin-bottom: 24px;
+    }
+
+    .pipe-step {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      transition: all 0.2s ease;
+    }
+
+    .pipe-step.active {
+      border-color: var(--accent);
+      background: rgba(99, 102, 241, 0.12);
+      box-shadow: 0 0 20px rgba(99, 102, 241, 0.15);
+    }
+
+    .pipe-step.done {
+      border-color: rgba(16, 185, 129, 0.5);
+      background: rgba(16, 185, 129, 0.08);
+    }
+
+    .pipe-num {
+      font-size: 11px;
+      color: var(--muted);
+      font-family: var(--mono);
+      margin-bottom: 4px;
+    }
+
+    .pipe-title {
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 1.05fr 1.25fr;
+      gap: 20px;
+      align-items: start;
+    }
+
+    .stack {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .card {
+      background: rgba(15, 23, 42, 0.88);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 20px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.25);
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .card-title {
+      margin: 0;
+      font-size: 15px;
+      font-weight: 700;
+    }
+
+    .card-sub {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    input, textarea, select {
+      width: 100%;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      color: var(--text);
+      padding: 10px 12px;
+      font-size: 13px;
+      font-family: var(--sans);
+      outline: none;
+      transition: border-color 0.15s;
+    }
+
+    input:focus, textarea:focus, select:focus {
+      border-color: var(--accent);
+    }
+
+    .mono { font-family: var(--mono); }
+
+    .row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .field { margin-bottom: 14px; }
+
+    .courses {
+      display: grid;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .course-opt {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 11px 14px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      cursor: pointer;
+      transition: all 0.15s;
+      text-align: left;
+      color: var(--text);
+    }
+
+    .course-opt:hover { border-color: rgba(99, 102, 241, 0.5); }
+    .course-opt.selected {
+      border-color: var(--accent);
+      background: rgba(99, 102, 241, 0.14);
+    }
+
+    .course-name { font-size: 13px; font-weight: 600; }
+    .course-id { font-size: 11px; color: var(--muted); font-family: var(--mono); }
+    .course-price { font-size: 13px; font-weight: 700; color: var(--emerald); }
+
+    .methods {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    .method-btn {
+      padding: 9px 6px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .method-btn.selected {
+      border-color: var(--accent);
+      color: var(--text);
+      background: rgba(99, 102, 241, 0.16);
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 10px 16px;
+      border-radius: 10px;
+      border: 1px solid transparent;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s;
+      text-decoration: none;
+    }
+
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+    .btn-primary { background: var(--accent); color: white; }
+    .btn-primary:hover:not(:disabled) { background: var(--accent-hover); }
+    .btn-emerald { background: rgba(16, 185, 129, 0.18); color: #34d399; border-color: rgba(16, 185, 129, 0.4); }
+    .btn-emerald:hover:not(:disabled) { background: rgba(16, 185, 129, 0.28); }
+    .btn-rose { background: rgba(239, 68, 68, 0.16); color: #f87171; border-color: rgba(239, 68, 68, 0.35); }
+    .btn-rose:hover:not(:disabled) { background: rgba(239, 68, 68, 0.25); }
+    .btn-ghost { background: var(--surface-2); color: var(--text); border-color: var(--border); }
+    .btn-ghost:hover:not(:disabled) { border-color: var(--muted); }
+    .btn-sm { padding: 7px 11px; font-size: 12px; }
+    .btn-full { width: 100%; }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      font-family: var(--mono);
+    }
+
+    .badge-PENDING { background: rgba(245, 158, 11, 0.15); color: #fbbf24; border: 1px solid rgba(245, 158, 11, 0.35); }
+    .badge-PAID { background: rgba(16, 185, 129, 0.15); color: #34d399; border: 1px solid rgba(16, 185, 129, 0.35); }
+    .badge-FAILED, .badge-EXPIRED { background: rgba(239, 68, 68, 0.15); color: #f87171; border: 1px solid rgba(239, 68, 68, 0.35); }
+
+    .kv-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      margin-bottom: 14px;
+    }
+
+    .kv-label { font-size: 11px; color: var(--muted); }
+    .kv-val { font-size: 13px; font-weight: 600; margin-top: 2px; word-break: break-all; }
+
+    pre {
+      margin: 0;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      font-family: var(--mono);
+      font-size: 12px;
+      line-height: 1.5;
+      color: #cbd5e1;
+      overflow-x: auto;
+      max-height: 240px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12px;
+    }
+
+    th, td {
+      text-align: left;
+      padding: 10px 8px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    th { color: var(--muted); font-weight: 600; font-size: 11px; text-transform: uppercase; }
+    tr:hover td { background: rgba(255, 255, 255, 0.02); }
+    tr.clickable { cursor: pointer; }
+
+    .empty {
+      text-align: center;
+      padding: 24px;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    @media (max-width: 960px) {
+      .grid { grid-template-columns: 1fr; }
+      .pipeline { grid-template-columns: repeat(2, 1fr); }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container topbar">
+      <div class="brand">
+        <div class="logo">N</div>
+        <div>
+          <h1>Nocturnlearn Payment Console</h1>
+          <span>Go REST API · PostgreSQL 16 · Redpanda · Supabase Sync</span>
+        </div>
+      </div>
+      <div class="health-bar">
+        <span class="pill"><span id="dot-api" class="dot"></span> API</span>
+        <span class="pill"><span id="dot-pg" class="dot"></span> Postgres: <strong id="lbl-pg">...</strong></span>
+        <span class="pill"><span id="dot-rp" class="dot"></span> Redpanda: <strong id="lbl-rp">...</strong></span>
+        <button class="btn btn-ghost btn-sm" onclick="checkHealth()">Refresh</button>
+        <a class="pill" href="http://localhost:8081" target="_blank" rel="noopener">Redpanda Console ↗</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="pipeline">
+      <div class="pipe-step" id="step-1">
+        <div class="pipe-num">01 / AUTH</div>
+        <div class="pipe-title">Supabase JWT</div>
+      </div>
+      <div class="pipe-step" id="step-2">
+        <div class="pipe-num">02 / POSTGRES</div>
+        <div class="pipe-title">Save PENDING</div>
+      </div>
+      <div class="pipe-step" id="step-3">
+        <div class="pipe-num">03 / REDPANDA</div>
+        <div class="pipe-title">payment.initiated</div>
+      </div>
+      <div class="pipe-step" id="step-4">
+        <div class="pipe-num">04 / WEBHOOK</div>
+        <div class="pipe-title">HMAC-SHA256</div>
+      </div>
+      <div class="pipe-step" id="step-5">
+        <div class="pipe-num">05 / REDPANDA</div>
+        <div class="pipe-title">payment.succeeded</div>
+      </div>
+      <div class="pipe-step" id="step-6">
+        <div class="pipe-num">06 / WORKER</div>
+        <div class="pipe-title">Supabase Enroll</div>
+      </div>
+    </section>
+
+    <div class="grid">
+      <div class="stack">
+        <!-- Auth Card -->
+        <section class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">1. Supabase JWT Authentication</h2>
+              <div class="card-sub">Paste token login Next.js atau generate dev JWT (khusus APP_ENV=development)</div>
+            </div>
+            <button id="btn-gen-jwt" class="btn btn-ghost btn-sm" onclick="generateDevJWT()">Generate Dev JWT</button>
+          </div>
+          <div class="field">
+            <label for="user-id">User UUID (`sub` claim untuk dev JWT)</label>
+            <input id="user-id" class="mono" value="11111111-1111-1111-1111-111111111111" />
+          </div>
+          <div class="field" style="margin-bottom:0">
+            <label for="jwt-token">Bearer JWT Token</label>
+            <textarea id="jwt-token" class="mono" rows="3" placeholder="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."></textarea>
+          </div>
+        </section>
+
+        <!-- Checkout Card -->
+        <section class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">2. Course Checkout Simulator</h2>
+              <div class="card-sub">Memanggil <code>POST /api/v1/payments/initiate</code></div>
+            </div>
+          </div>
+
+          <label>Pilih Kursus</label>
+          <div class="courses" id="course-list">
+            <button type="button" class="course-opt selected" data-id="550e8400-e29b-41d4-a716-446655440000" data-amount="150000" onclick="selectCourse(this)">
+              <div>
+                <div class="course-name">Full-Stack Go &amp; Redpanda Microservices</div>
+                <div class="course-id">550e8400-e29b-41d4-a716-446655440000</div>
+              </div>
+              <div class="course-price">Rp 150.000</div>
+            </button>
+            <button type="button" class="course-opt" data-id="660e8400-e29b-41d4-a716-446655440001" data-amount="249000" onclick="selectCourse(this)">
+              <div>
+                <div class="course-name">Next.js App Router + Supabase Production</div>
+                <div class="course-id">660e8400-e29b-41d4-a716-446655440001</div>
+              </div>
+              <div class="course-price">Rp 249.000</div>
+            </button>
+            <button type="button" class="course-opt" data-id="770e8400-e29b-41d4-a716-446655440002" data-amount="199000" onclick="selectCourse(this)">
+              <div>
+                <div class="course-name">PostgreSQL Internals &amp; Query Tuning</div>
+                <div class="course-id">770e8400-e29b-41d4-a716-446655440002</div>
+              </div>
+              <div class="course-price">Rp 199.000</div>
+            </button>
+          </div>
+
+          <div class="row">
+            <div class="field">
+              <label for="course-id">Course UUID</label>
+              <input id="course-id" class="mono" value="550e8400-e29b-41d4-a716-446655440000" />
+            </div>
+            <div class="field">
+              <label for="amount">Amount (IDR)</label>
+              <input id="amount" type="number" min="1" value="150000" />
+            </div>
+          </div>
+
+          <label>Metode Pembayaran</label>
+          <div class="methods">
+            <button type="button" class="method-btn selected" data-method="qris" onclick="selectMethod(this)">QRIS</button>
+            <button type="button" class="method-btn" data-method="va" onclick="selectMethod(this)">Virtual Acc</button>
+            <button type="button" class="method-btn" data-method="ewallet" onclick="selectMethod(this)">E-Wallet</button>
+            <button type="button" class="method-btn" data-method="card" onclick="selectMethod(this)">Card</button>
+          </div>
+
+          <button class="btn btn-primary btn-full" onclick="initiatePayment()">Initiate Payment →</button>
+        </section>
+      </div>
+
+      <div class="stack">
+        <!-- Active Transaction Card -->
+        <section class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">3. Active Transaction &amp; Webhook Simulator</h2>
+              <div class="card-sub">Verifikasi status &amp; simulasi callback gateway dengan HMAC-SHA256</div>
+            </div>
+            <span id="active-status-badge" class="badge badge-PENDING" style="display:none">PENDING</span>
+          </div>
+
+          <div id="active-empty" class="empty">
+            Belum ada transaksi aktif. Klik <strong>Initiate Payment</strong> atau pilih transaksi di tabel riwayat.
+          </div>
+
+          <div id="active-panel" style="display:none">
+            <div class="kv-grid">
+              <div>
+                <div class="kv-label">Transaction ID</div>
+                <div class="kv-val mono" id="tx-id">-</div>
+              </div>
+              <div>
+                <div class="kv-label">Course ID</div>
+                <div class="kv-val mono" id="tx-course">-</div>
+              </div>
+              <div>
+                <div class="kv-label">Amount / Method</div>
+                <div class="kv-val" id="tx-amount">-</div>
+              </div>
+              <div>
+                <div class="kv-label">Paid At / Expires At</div>
+                <div class="kv-val mono" id="tx-time">-</div>
+              </div>
+            </div>
+
+            <div class="actions">
+              <a id="btn-mock-pay" class="btn btn-primary btn-sm" href="#" target="_blank" rel="noopener">Open Mock Checkout ↗</a>
+              <button class="btn btn-emerald btn-sm" onclick="simulateWebhook('SETTLED')">Simulate SETTLED (HMAC)</button>
+              <button class="btn btn-rose btn-sm" onclick="simulateWebhook('FAILED')">Simulate FAILED</button>
+              <button class="btn btn-ghost btn-sm" onclick="verifyActivePayment()">Verify (`GET /verify`)</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- Transaction History -->
+        <section class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">4. Riwayat Transaksi PostgreSQL</h2>
+              <div class="card-sub"><code>GET /api/v1/payments</code> untuk user saat ini</div>
+            </div>
+            <button class="btn btn-ghost btn-sm" onclick="loadTransactions()">Reload</button>
+          </div>
+          <div style="overflow-x:auto">
+            <table>
+              <thead>
+                <tr>
+                  <th>Transaction ID</th>
+                  <th>Amount</th>
+                  <th>Method</th>
+                  <th>Status</th>
+                  <th>Created</th>
+                </tr>
+              </thead>
+              <tbody id="tx-table-body">
+                <tr><td colspan="5" class="empty">Masukkan JWT lalu klik Reload untuk melihat transaksi.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- API Inspector -->
+        <section class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">5. Live API Response Inspector</h2>
+              <div class="card-sub" id="inspector-meta">Menunggu request...</div>
+            </div>
+          </div>
+          <pre id="inspector-output">{
+  "ready": true,
+  "hint": "Klik 'Generate Dev JWT' lalu 'Initiate Payment' untuk memulai."
+}</pre>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    let selectedMethod = "qris";
+    let activeTx = null;
+
+    function formatIDR(n) {
+      return new Intl.NumberFormat("id-ID", { style: "currency", currency: "IDR", maximumFractionDigits: 0 }).format(n);
+    }
+
+    function setInspector(label, status, data) {
+      document.getElementById("inspector-meta").textContent = `${label} · HTTP ${status} · ${new Date().toLocaleTimeString()}`;
+      document.getElementById("inspector-output").textContent = JSON.stringify(data, null, 2);
+    }
+
+    function setPipeline(stage) {
+      for (let i = 1; i <= 6; i++) {
+        const el = document.getElementById(`step-${i}`);
+        el.classList.remove("active", "done");
+        if (i < stage) el.classList.add("done");
+        else if (i === stage) el.classList.add("active");
+      }
+      if (stage === 6) {
+        document.getElementById("step-6").classList.add("done");
+      }
+    }
+
+    async function checkHealth() {
+      try {
+        const res = await fetch("/api/v1/health");
+        const data = await res.json();
+        const pg = data.services?.postgres || "down";
+        const rp = data.services?.redpanda || "down";
+
+        document.getElementById("dot-api").className = "dot up";
+        document.getElementById("dot-pg").className = `dot ${pg === "up" ? "up" : "down"}`;
+        document.getElementById("dot-rp").className = `dot ${rp === "up" ? "up" : "down"}`;
+        document.getElementById("lbl-pg").textContent = pg.toUpperCase();
+        document.getElementById("lbl-rp").textContent = rp.toUpperCase();
+      } catch (e) {
+        document.getElementById("dot-api").className = "dot down";
+        document.getElementById("lbl-pg").textContent = "ERR";
+        document.getElementById("lbl-rp").textContent = "ERR";
+      }
+    }
+
+    function selectCourse(btn) {
+      document.querySelectorAll(".course-opt").forEach(el => el.classList.remove("selected"));
+      btn.classList.add("selected");
+      document.getElementById("course-id").value = btn.dataset.id;
+      document.getElementById("amount").value = btn.dataset.amount;
+    }
+
+    function selectMethod(btn) {
+      document.querySelectorAll(".method-btn").forEach(el => el.classList.remove("selected"));
+      btn.classList.add("selected");
+      selectedMethod = btn.dataset.method;
+    }
+
+    function getJWT() {
+      return document.getElementById("jwt-token").value.trim();
+    }
+
+    async function generateDevJWT() {
+      const userId = document.getElementById("user-id").value.trim();
+      const res = await fetch("/api/v1/dev/token", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ user_id: userId })
+      });
+      const data = await res.json();
+      setInspector("POST /api/v1/dev/token", res.status, data);
+      if (res.ok && data.token) {
+        document.getElementById("jwt-token").value = data.token;
+        localStorage.setItem("nl_dev_jwt", data.token);
+        setPipeline(1);
+        loadTransactions();
+      }
+    }
+
+    async function initiatePayment() {
+      const token = getJWT();
+      if (!token) {
+        alert("Masukkan Bearer JWT terlebih dahulu atau klik 'Generate Dev JWT'.");
+        return;
+      }
+
+      const payload = {
+        course_id: document.getElementById("course-id").value.trim(),
+        amount: Number(document.getElementById("amount").value),
+        currency: "IDR",
+        payment_method: selectedMethod
+      };
+
+      const res = await fetch("/api/v1/payments/initiate", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "Authorization": `Bearer ${token}`
+        },
+        body: JSON.stringify(payload)
+      });
+      const data = await res.json();
+      setInspector("POST /api/v1/payments/initiate", res.status, data);
+
+      if (res.ok) {
+        setActiveTransaction({
+          transaction_id: data.transaction_id,
+          course_id: payload.course_id,
+          amount: payload.amount,
+          currency: payload.currency,
+          payment_method: payload.payment_method,
+          status: data.status,
+          payment_url: data.payment_url,
+          expires_at: data.expires_at
+        });
+        setPipeline(3);
+        loadTransactions();
+      }
+    }
+
+    function setActiveTransaction(tx) {
+      activeTx = tx;
+      document.getElementById("active-empty").style.display = "none";
+      document.getElementById("active-panel").style.display = "block";
+
+      const badge = document.getElementById("active-status-badge");
+      badge.style.display = "inline-block";
+      badge.textContent = tx.status;
+      badge.className = `badge badge-${tx.status}`;
+
+      document.getElementById("tx-id").textContent = tx.transaction_id;
+      document.getElementById("tx-course").textContent = tx.course_id;
+      document.getElementById("tx-amount").textContent = `${formatIDR(tx.amount || 0)} (${(tx.payment_method || "-").toUpperCase()})`;
+      document.getElementById("tx-time").textContent = tx.paid_at ? `Paid: ${new Date(tx.paid_at).toLocaleString()}` : `Exp: ${new Date(tx.expires_at).toLocaleString()}`;
+      document.getElementById("btn-mock-pay").href = `/mock-pay/${tx.transaction_id}`;
+
+      if (tx.status === "PAID") setPipeline(6);
+      else if (tx.status === "FAILED" || tx.status === "EXPIRED") setPipeline(4);
+      else setPipeline(3);
+    }
+
+    async function simulateWebhook(status) {
+      if (!activeTx) return;
+      const payload = {
+        transaction_id: activeTx.transaction_id,
+        external_ref: "gw_" + Math.random().toString(16).slice(2, 10),
+        status: status
+      };
+
+      const res = await fetch("/api/v1/dev/simulate-webhook", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload)
+      });
+      const data = await res.json();
+      setInspector(`POST /api/v1/dev/simulate-webhook (${status})`, res.status, data);
+      if (res.ok) {
+        await verifyActivePayment();
+        await loadTransactions();
+      }
+    }
+
+    async function verifyActivePayment() {
+      if (!activeTx) return;
+      const token = getJWT();
+      if (!token) return;
+
+      const res = await fetch(`/api/v1/payments/${activeTx.transaction_id}/verify`, {
+        headers: { "Authorization": `Bearer ${token}` }
+      });
+      const data = await res.json();
+      setInspector(`GET /api/v1/payments/${activeTx.transaction_id}/verify`, res.status, data);
+      if (res.ok) {
+        setActiveTransaction({ ...activeTx, ...data });
+      }
+    }
+
+    async function loadTransactions() {
+      const token = getJWT();
+      if (!token) return;
+
+      const res = await fetch("/api/v1/payments", {
+        headers: { "Authorization": `Bearer ${token}` }
+      });
+      const data = await res.json();
+      const tbody = document.getElementById("tx-table-body");
+
+      if (!res.ok) {
+        tbody.innerHTML = `<tr><td colspan="5" class="empty">${data.error || "Gagal memuat transaksi"}</td></tr>`;
+        return;
+      }
+
+      const items = data.transactions || [];
+      if (items.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="5" class="empty">Belum ada transaksi untuk user ini.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = items.map(tx => `
+        <tr class="clickable" onclick='selectHistoryTx(${JSON.stringify(tx)})'>
+          <td class="mono">${tx.transaction_id}</td>
+          <td>${formatIDR(tx.amount)}</td>
+          <td>${tx.payment_method.toUpperCase()}</td>
+          <td><span class="badge badge-${tx.status}">${tx.status}</span></td>
+          <td>${new Date(tx.created_at).toLocaleString()}</td>
+        </tr>
+      `).join("");
+    }
+
+    function selectHistoryTx(tx) {
+      setActiveTransaction(tx);
+      setInspector("Selected Transaction", 200, tx);
+    }
+
+    (function init() {
+      checkHealth();
+      setInterval(checkHealth, 10000);
+      const saved = localStorage.getItem("nl_dev_jwt");
+      if (saved) {
+        document.getElementById("jwt-token").value = saved;
+        setPipeline(1);
+        loadTransactions();
+      }
+    })();
+  </script>
+</body>
+</html>
