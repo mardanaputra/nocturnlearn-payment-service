@@ -96,6 +96,50 @@ func (h *PaymentHandler) ListPayments(w http.ResponseWriter, r *http.Request) {
 	})
 }
 
+// UpdatePayment handles PUT/PATCH /api/v1/payments/{transaction_id}.
+func (h *PaymentHandler) UpdatePayment(w http.ResponseWriter, r *http.Request) {
+	userID, ok := UserIDFromContext(r.Context())
+	if !ok {
+		writeError(w, http.StatusUnauthorized, "unauthorized")
+		return
+	}
+
+	txID := chi.URLParam(r, "transaction_id")
+	var req domain.UpdatePaymentRequest
+	dec := json.NewDecoder(http.MaxBytesReader(w, r.Body, 1<<20))
+	dec.DisallowUnknownFields()
+	if err := dec.Decode(&req); err != nil {
+		writeError(w, http.StatusBadRequest, "invalid request body")
+		return
+	}
+
+	updated, err := h.svc.UpdatePayment(r.Context(), userID, txID, req)
+	if err != nil {
+		h.handleServiceError(w, err)
+		return
+	}
+
+	writeJSON(w, http.StatusOK, updated)
+}
+
+// DeletePayment handles DELETE /api/v1/payments/{transaction_id}.
+func (h *PaymentHandler) DeletePayment(w http.ResponseWriter, r *http.Request) {
+	userID, ok := UserIDFromContext(r.Context())
+	if !ok {
+		writeError(w, http.StatusUnauthorized, "unauthorized")
+		return
+	}
+
+	txID := chi.URLParam(r, "transaction_id")
+	resp, err := h.svc.DeletePayment(r.Context(), userID, txID)
+	if err != nil {
+		h.handleServiceError(w, err)
+		return
+	}
+
+	writeJSON(w, http.StatusOK, resp)
+}
+
 // HandleWebhook handles POST /api/v1/payments/webhook.
 func (h *PaymentHandler) HandleWebhook(w http.ResponseWriter, r *http.Request) {
 	rawBody, err := io.ReadAll(http.MaxBytesReader(w, r.Body, 1<<20))

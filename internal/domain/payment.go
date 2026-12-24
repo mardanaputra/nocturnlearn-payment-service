@@ -57,6 +57,19 @@ type InitiatePaymentResponse struct {
 	ExpiresAt     time.Time         `json:"expires_at"`
 }
 
+// UpdatePaymentRequest is the payload for PUT/PATCH /api/v1/payments/{transaction_id}.
+type UpdatePaymentRequest struct {
+	PaymentMethod string `json:"payment_method,omitempty"`
+	Amount        *int64 `json:"amount,omitempty"`
+	Currency      string `json:"currency,omitempty"`
+}
+
+// DeletePaymentResponse is the 200 response for DELETE /api/v1/payments/{transaction_id}.
+type DeletePaymentResponse struct {
+	Deleted       bool   `json:"deleted"`
+	TransactionID string `json:"transaction_id"`
+}
+
 // VerifyPaymentResponse is the 200 response for GET /api/v1/payments/{transaction_id}/verify.
 type VerifyPaymentResponse struct {
 	TransactionID string            `json:"transaction_id"`

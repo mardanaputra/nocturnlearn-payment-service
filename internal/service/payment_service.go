@@ -164,6 +164,82 @@ func (s *PaymentService) ListUserTransactions(ctx context.Context, authUserID st
 	return s.repo.ListTransactionsByUser(ctx, authUserID, limit)
 }
 
+// UpdatePayment updates payment_method, amount, or currency for a PENDING transaction owned by authUserID.
+func (s *PaymentService) UpdatePayment(
+	ctx context.Context,
+	authUserID string,
+	transactionID string,
+	req domain.UpdatePaymentRequest,
+) (*domain.Transaction, error) {
+	if strings.TrimSpace(transactionID) == "" {
+		return nil, fmt.Errorf("%w: transaction_id is required", domain.ErrInvalidInput)
+	}
+
+	tx, err := s.repo.GetTransactionByID(ctx, transactionID)
+	if err != nil {
+		return nil, err
+	}
+	if tx.UserID != authUserID {
+		return nil, fmt.Errorf("%w: transaction does not belong to user", domain.ErrForbidden)
+	}
+	if tx.Status != domain.StatusPending {
+		return nil, fmt.Errorf("%w: only PENDING transactions can be updated", domain.ErrInvalidStatusTransition)
+	}
+
+	newMethod := strings.ToLower(strings.TrimSpace(req.PaymentMethod))
+	newCurrency := strings.ToUpper(strings.TrimSpace(req.Currency))
+	if newMethod == "" && req.Amount == nil && newCurrency == "" {
+		return nil, fmt.Errorf("%w: at least one field (payment_method, amount, currency) must be provided", domain.ErrInvalidInput)
+	}
+
+	if newMethod == "" {
+		newMethod = tx.PaymentMethod
+	}
+	newAmount := tx.Amount
+	if req.Amount != nil {
+		if *req.Amount <= 0 {
+			return nil, fmt.Errorf("%w: amount must be greater than 0", domain.ErrInvalidInput)
+		}
+		newAmount = *req.Amount
+	}
+	if newCurrency == "" {
+		newCurrency = tx.Currency
+	}
+
+	return s.repo.UpdatePendingTransaction(ctx, transactionID, newMethod, newAmount, newCurrency)
+}
+
+// DeletePayment cancels and removes a PENDING transaction owned by authUserID.
+func (s *PaymentService) DeletePayment(
+	ctx context.Context,
+	authUserID string,
+	transactionID string,
+) (*domain.DeletePaymentResponse, error) {
+	if strings.TrimSpace(transactionID) == "" {
+		return nil, fmt.Errorf("%w: transaction_id is required", domain.ErrInvalidInput)
+	}
+
+	tx, err := s.repo.GetTransactionByID(ctx, transactionID)
+	if err != nil {
+		return nil, err
+	}
+	if tx.UserID != authUserID {
+		return nil, fmt.Errorf("%w: transaction does not belong to user", domain.ErrForbidden)
+	}
+	if tx.Status != domain.StatusPending {
+		return nil, fmt.Errorf("%w: only PENDING transactions can be deleted", domain.ErrInvalidStatusTransition)
+	}
+
+	if err := s.repo.DeletePendingTransaction(ctx, transactionID); err != nil {
+		return nil, err
+	}
+
+	return &domain.DeletePaymentResponse{
+		Deleted:       true,
+		TransactionID: transactionID,
+	}, nil
+}
+
 // VerifyWebhookSignature validates X-Webhook-Signature using HMAC-SHA256.
 func (s *PaymentService) VerifyWebhookSignature(rawBody []byte, signatureHeader string) bool {
 	if s.cfg.WebhookSecret == "" || strings.TrimSpace(signatureHeader) == "" {

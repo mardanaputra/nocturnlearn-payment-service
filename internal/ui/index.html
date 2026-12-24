@@ -6,46 +6,70 @@
   <title>Nocturnlearn Payment Console</title>
   <style>
     :root {
-      --bg: #070b14;
-      --surface: #0f172a;
-      --surface-2: #162036;
-      --border: rgba(148, 163, 184, 0.16);
-      --text: #f1f5f9;
-      --muted: #94a3b8;
-      --accent: #6366f1;
-      --accent-hover: #4f46e5;
-      --emerald: #10b981;
-      --amber: #f59e0b;
-      --rose: #ef4444;
-      --cyan: #06b6d4;
-      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-      --sans: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      --bg: #f6f8fc;
+      --surface: #ffffff;
+      --surface-subtle: #f8fafc;
+      --surface-hover: #f1f5f9;
+      --ink: #0a0b0d;
+      --ink-secondary: #334155;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+
+      --blue: #2563eb;
+      --blue-hover: #1d4ed8;
+      --blue-soft: #eff6ff;
+      --blue-border: #bfdbfe;
+
+      --emerald: #059669;
+      --emerald-soft: #ecfdf5;
+      --emerald-border: #a7f3d0;
+
+      --amber: #d97706;
+      --amber-soft: #fffbeb;
+      --amber-border: #fde68a;
+
+      --rose: #dc2626;
+      --rose-soft: #fef2f2;
+      --rose-border: #fecaca;
+
+      --sans: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      --mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Monaco, Consolas, monospace;
+
+      --shadow-sm: 0 1px 2px rgba(10, 11, 13, 0.04);
+      --shadow-md: 0 4px 16px rgba(10, 11, 13, 0.06), 0 1px 3px rgba(10, 11, 13, 0.04);
     }
 
     * { box-sizing: border-box; }
-    body {
+
+    html, body {
       margin: 0;
+      padding: 0;
       font-family: var(--sans);
-      background: radial-gradient(circle at 15% 0%, rgba(99, 102, 241, 0.14), transparent 40%),
-                  radial-gradient(circle at 85% 10%, rgba(16, 185, 129, 0.08), transparent 35%),
-                  var(--bg);
-      color: var(--text);
-      min-height: 100vh;
+      background: var(--bg);
+      color: var(--ink);
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      line-height: 1.5;
     }
 
+    .tabular { font-variant-numeric: tabular-nums; }
+    .mono { font-family: var(--mono); }
+
+    /* Top Navigation Bar */
     header {
-      border-bottom: 1px solid var(--border);
-      background: rgba(7, 11, 20, 0.85);
+      background: rgba(255, 255, 255, 0.92);
       backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
       position: sticky;
       top: 0;
-      z-index: 20;
+      z-index: 30;
     }
 
     .container {
-      max-width: 1280px;
+      max-width: 1320px;
       margin: 0 auto;
-      padding: 0 20px;
+      padding: 0 24px;
     }
 
     .topbar {
@@ -53,7 +77,8 @@
       align-items: center;
       justify-content: space-between;
       gap: 16px;
-      padding: 14px 0;
+      min-height: 68px;
+      padding: 10px 0;
       flex-wrap: wrap;
     }
 
@@ -64,26 +89,53 @@
     }
 
     .logo {
-      width: 36px;
-      height: 36px;
+      width: 38px;
+      height: 38px;
       border-radius: 10px;
-      background: linear-gradient(135deg, #6366f1, #06b6d4);
+      background: var(--ink);
+      color: #ffffff;
       display: grid;
       place-items: center;
-      font-weight: 800;
+      font-weight: 700;
       font-size: 16px;
-      box-shadow: 0 0 24px rgba(99, 102, 241, 0.35);
+      position: relative;
+      box-shadow: var(--shadow-sm);
     }
 
-    .brand h1 {
+    .logo::after {
+      content: "";
+      position: absolute;
+      right: -2px;
+      bottom: -2px;
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      background: var(--blue);
+      border: 2px solid #ffffff;
+    }
+
+    .brand-title {
       margin: 0;
       font-size: 16px;
-      font-weight: 700;
+      font-weight: 600;
       letter-spacing: -0.02em;
+      color: var(--ink);
+      display: flex;
+      align-items: center;
+      gap: 8px;
     }
 
-    .brand span {
-      display: block;
+    .env-tag {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--blue-soft);
+      color: var(--blue);
+      border: 1px solid var(--blue-border);
+    }
+
+    .brand-sub {
       font-size: 12px;
       color: var(--muted);
     }
@@ -91,78 +143,195 @@
     .health-bar {
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 8px;
       flex-wrap: wrap;
     }
 
     .pill {
       display: inline-flex;
       align-items: center;
-      gap: 6px;
-      padding: 6px 11px;
+      gap: 7px;
+      padding: 6px 12px;
       border-radius: 999px;
       font-size: 12px;
-      font-weight: 600;
-      border: 1px solid var(--border);
+      font-weight: 500;
       background: var(--surface);
-      color: var(--text);
+      border: 1px solid var(--border);
+      color: var(--ink-secondary);
       text-decoration: none;
+      transition: border-color 0.15s, background 0.15s;
+    }
+
+    a.pill:hover {
+      border-color: var(--blue-border);
+      background: var(--blue-soft);
+      color: var(--blue);
     }
 
     .dot {
-      width: 8px;
-      height: 8px;
+      width: 7px;
+      height: 7px;
       border-radius: 50%;
       background: var(--muted);
     }
-    .dot.up { background: var(--emerald); box-shadow: 0 0 8px var(--emerald); }
-    .dot.down { background: var(--rose); box-shadow: 0 0 8px var(--rose); }
+    .dot.up { background: var(--emerald); box-shadow: 0 0 0 3px var(--emerald-soft); }
+    .dot.down { background: var(--rose); box-shadow: 0 0 0 3px var(--rose-soft); }
 
+    /* Main Content */
     main {
-      padding: 24px 0 48px;
+      padding: 28px 0 56px;
+    }
+
+    .page-head {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 20px;
+      flex-wrap: wrap;
+    }
+
+    .page-head h2 {
+      margin: 0;
+      font-size: 24px;
+      font-weight: 700;
+      letter-spacing: -0.025em;
+      color: var(--ink);
+    }
+
+    .page-head p {
+      margin: 4px 0 0;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    /* KPI Metrics Strip */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 16px;
+      margin-bottom: 20px;
+    }
+
+    .kpi-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px 20px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .kpi-card.featured {
+      background: var(--ink);
+      border-color: var(--ink);
+      color: #ffffff;
+      box-shadow: var(--shadow-md);
+    }
+
+    .kpi-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--muted);
+      margin-bottom: 10px;
+    }
+
+    .kpi-card.featured .kpi-top {
+      color: #94a3b8;
+    }
+
+    .kpi-chip {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--blue);
+      color: #ffffff;
+    }
+
+    .kpi-value {
+      font-size: 24px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      line-height: 1.2;
+    }
+
+    .kpi-foot {
+      margin-top: 6px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .kpi-card.featured .kpi-foot {
+      color: #94a3b8;
+    }
+
+    /* Pipeline Bar */
+    .pipeline-wrap {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px 16px;
+      margin-bottom: 20px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .pipeline-label {
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--muted);
+      margin-bottom: 10px;
     }
 
     .pipeline {
       display: grid;
       grid-template-columns: repeat(6, 1fr);
       gap: 10px;
-      margin-bottom: 24px;
     }
 
     .pipe-step {
-      background: var(--surface);
+      background: var(--surface-subtle);
       border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 12px;
+      border-radius: 10px;
+      padding: 10px 12px;
       transition: all 0.2s ease;
     }
 
     .pipe-step.active {
-      border-color: var(--accent);
-      background: rgba(99, 102, 241, 0.12);
-      box-shadow: 0 0 20px rgba(99, 102, 241, 0.15);
+      background: var(--blue-soft);
+      border-color: var(--blue);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
     }
 
     .pipe-step.done {
-      border-color: rgba(16, 185, 129, 0.5);
-      background: rgba(16, 185, 129, 0.08);
+      background: var(--surface);
+      border-color: var(--ink);
     }
 
     .pipe-num {
       font-size: 11px;
+      font-weight: 600;
       color: var(--muted);
-      font-family: var(--mono);
-      margin-bottom: 4px;
+      margin-bottom: 2px;
     }
+
+    .pipe-step.active .pipe-num { color: var(--blue); }
+    .pipe-step.done .pipe-num { color: var(--ink); }
 
     .pipe-title {
       font-size: 12px;
       font-weight: 600;
+      color: var(--ink);
     }
 
+    /* Workspace Layout */
     .grid {
       display: grid;
-      grid-template-columns: 1.05fr 1.25fr;
+      grid-template-columns: 440px 1fr;
       gap: 20px;
       align-items: start;
     }
@@ -171,19 +340,20 @@
       display: flex;
       flex-direction: column;
       gap: 20px;
+      min-width: 0;
     }
 
     .card {
-      background: rgba(15, 23, 42, 0.88);
+      background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 16px;
-      padding: 20px;
-      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.25);
+      padding: 22px;
+      box-shadow: var(--shadow-sm);
     }
 
     .card-header {
       display: flex;
-      align-items: center;
+      align-items: flex-start;
       justify-content: space-between;
       gap: 12px;
       margin-bottom: 16px;
@@ -192,7 +362,9 @@
     .card-title {
       margin: 0;
       font-size: 15px;
-      font-weight: 700;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+      color: var(--ink);
     }
 
     .card-sub {
@@ -201,32 +373,42 @@
       margin-top: 2px;
     }
 
+    code {
+      font-family: var(--mono);
+      font-size: 11px;
+      background: var(--surface-hover);
+      color: var(--ink-secondary);
+      padding: 2px 5px;
+      border-radius: 5px;
+    }
+
     label {
       display: block;
       font-size: 12px;
       font-weight: 600;
-      color: var(--muted);
+      color: var(--ink-secondary);
       margin-bottom: 6px;
     }
 
     input, textarea, select {
       width: 100%;
-      background: var(--bg);
-      border: 1px solid var(--border);
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
       border-radius: 10px;
-      color: var(--text);
+      color: var(--ink);
       padding: 10px 12px;
       font-size: 13px;
       font-family: var(--sans);
       outline: none;
-      transition: border-color 0.15s;
+      transition: border-color 0.15s, box-shadow 0.15s;
     }
+
+    input.mono, textarea.mono { font-family: var(--mono); font-size: 12px; }
 
     input:focus, textarea:focus, select:focus {
-      border-color: var(--accent);
+      border-color: var(--blue);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
     }
-
-    .mono { font-family: var(--mono); }
 
     .row {
       display: grid;
@@ -236,6 +418,7 @@
 
     .field { margin-bottom: 14px; }
 
+    /* Course Selection Cards */
     .courses {
       display: grid;
       gap: 8px;
@@ -246,51 +429,63 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      padding: 11px 14px;
+      gap: 12px;
+      padding: 12px 14px;
       border-radius: 12px;
       border: 1px solid var(--border);
-      background: var(--bg);
+      background: var(--surface);
       cursor: pointer;
       transition: all 0.15s;
       text-align: left;
-      color: var(--text);
+      color: var(--ink);
+      font-family: var(--sans);
     }
 
-    .course-opt:hover { border-color: rgba(99, 102, 241, 0.5); }
+    .course-opt:hover {
+      border-color: var(--border-strong);
+      background: var(--surface-subtle);
+    }
+
     .course-opt.selected {
-      border-color: var(--accent);
-      background: rgba(99, 102, 241, 0.14);
+      border-color: var(--blue);
+      background: var(--blue-soft);
+      box-shadow: 0 0 0 1px var(--blue);
     }
 
-    .course-name { font-size: 13px; font-weight: 600; }
-    .course-id { font-size: 11px; color: var(--muted); font-family: var(--mono); }
-    .course-price { font-size: 13px; font-weight: 700; color: var(--emerald); }
+    .course-name { font-size: 13px; font-weight: 600; color: var(--ink); }
+    .course-id { font-size: 11px; color: var(--muted); font-family: var(--mono); margin-top: 2px; }
+    .course-price { font-size: 13px; font-weight: 700; color: var(--blue); white-space: nowrap; }
 
+    /* Payment Method Selector */
     .methods {
       display: grid;
       grid-template-columns: repeat(4, 1fr);
       gap: 8px;
-      margin-bottom: 16px;
+      margin-bottom: 18px;
     }
 
     .method-btn {
-      padding: 9px 6px;
+      padding: 10px 6px;
       border-radius: 10px;
       border: 1px solid var(--border);
-      background: var(--bg);
-      color: var(--muted);
+      background: var(--surface);
+      color: var(--ink-secondary);
       font-size: 12px;
       font-weight: 600;
+      font-family: var(--sans);
       cursor: pointer;
       transition: all 0.15s;
     }
 
+    .method-btn:hover { background: var(--surface-subtle); }
+
     .method-btn.selected {
-      border-color: var(--accent);
-      color: var(--text);
-      background: rgba(99, 102, 241, 0.16);
+      border-color: var(--ink);
+      background: var(--ink);
+      color: #ffffff;
     }
 
+    /* Buttons */
     .btn {
       display: inline-flex;
       align-items: center;
@@ -301,22 +496,54 @@
       border: 1px solid transparent;
       font-size: 13px;
       font-weight: 600;
+      font-family: var(--sans);
       cursor: pointer;
       transition: all 0.15s;
       text-decoration: none;
     }
 
-    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
-    .btn-primary { background: var(--accent); color: white; }
-    .btn-primary:hover:not(:disabled) { background: var(--accent-hover); }
-    .btn-emerald { background: rgba(16, 185, 129, 0.18); color: #34d399; border-color: rgba(16, 185, 129, 0.4); }
-    .btn-emerald:hover:not(:disabled) { background: rgba(16, 185, 129, 0.28); }
-    .btn-rose { background: rgba(239, 68, 68, 0.16); color: #f87171; border-color: rgba(239, 68, 68, 0.35); }
-    .btn-rose:hover:not(:disabled) { background: rgba(239, 68, 68, 0.25); }
-    .btn-ghost { background: var(--surface-2); color: var(--text); border-color: var(--border); }
-    .btn-ghost:hover:not(:disabled) { border-color: var(--muted); }
-    .btn-sm { padding: 7px 11px; font-size: 12px; }
-    .btn-full { width: 100%; }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    .btn-primary {
+      background: var(--blue);
+      color: #ffffff;
+      box-shadow: 0 1px 2px rgba(37, 99, 235, 0.25);
+    }
+    .btn-primary:hover:not(:disabled) { background: var(--blue-hover); }
+
+    .btn-dark {
+      background: var(--ink);
+      color: #ffffff;
+    }
+    .btn-dark:hover:not(:disabled) { background: #1e293b; }
+
+    .btn-emerald {
+      background: var(--emerald-soft);
+      color: var(--emerald);
+      border-color: var(--emerald-border);
+    }
+    .btn-emerald:hover:not(:disabled) { background: #d1fae5; }
+
+    .btn-rose {
+      background: var(--rose-soft);
+      color: var(--rose);
+      border-color: var(--rose-border);
+    }
+    .btn-rose:hover:not(:disabled) { background: #fee2e2; }
+
+    .btn-ghost {
+      background: var(--surface);
+      color: var(--ink-secondary);
+      border-color: var(--border);
+    }
+    .btn-ghost:hover:not(:disabled) {
+      background: var(--surface-hover);
+      border-color: var(--border-strong);
+      color: var(--ink);
+    }
+
+    .btn-sm { padding: 7px 12px; font-size: 12px; }
+    .btn-full { width: 100%; padding: 12px 16px; }
 
     .actions {
       display: flex;
@@ -324,73 +551,165 @@
       gap: 8px;
     }
 
+    /* Status Badges */
     .badge {
-      display: inline-block;
-      padding: 3px 9px;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 10px;
       border-radius: 999px;
       font-size: 11px;
-      font-weight: 700;
-      font-family: var(--mono);
+      font-weight: 600;
+      letter-spacing: 0.02em;
     }
 
-    .badge-PENDING { background: rgba(245, 158, 11, 0.15); color: #fbbf24; border: 1px solid rgba(245, 158, 11, 0.35); }
-    .badge-PAID { background: rgba(16, 185, 129, 0.15); color: #34d399; border: 1px solid rgba(16, 185, 129, 0.35); }
-    .badge-FAILED, .badge-EXPIRED { background: rgba(239, 68, 68, 0.15); color: #f87171; border: 1px solid rgba(239, 68, 68, 0.35); }
+    .badge::before {
+      content: "";
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: currentColor;
+    }
 
+    .badge-PENDING { background: var(--amber-soft); color: var(--amber); border: 1px solid var(--amber-border); }
+    .badge-PAID { background: var(--emerald-soft); color: var(--emerald); border: 1px solid var(--emerald-border); }
+    .badge-FAILED, .badge-EXPIRED { background: var(--rose-soft); color: var(--rose); border: 1px solid var(--rose-border); }
+
+    /* Active Transaction Panel */
     .kv-grid {
       display: grid;
       grid-template-columns: repeat(2, 1fr);
-      gap: 10px;
-      background: var(--bg);
+      gap: 12px;
+      background: var(--surface-subtle);
       border: 1px solid var(--border);
       border-radius: 12px;
-      padding: 14px;
-      margin-bottom: 14px;
+      padding: 14px 16px;
+      margin-bottom: 16px;
     }
 
-    .kv-label { font-size: 11px; color: var(--muted); }
-    .kv-val { font-size: 13px; font-weight: 600; margin-top: 2px; word-break: break-all; }
+    .kv-label { font-size: 11px; font-weight: 500; color: var(--muted); }
+    .kv-val { font-size: 13px; font-weight: 600; color: var(--ink); margin-top: 2px; word-break: break-all; }
 
-    pre {
-      margin: 0;
-      background: var(--bg);
+    /* Filter Tabs & Table */
+    .filter-pills {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .filter-pill {
+      padding: 5px 10px;
+      border-radius: 999px;
       border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 14px;
-      font-family: var(--mono);
+      background: var(--surface);
+      color: var(--muted);
       font-size: 12px;
-      line-height: 1.5;
-      color: #cbd5e1;
-      overflow-x: auto;
-      max-height: 240px;
+      font-weight: 500;
+      font-family: var(--sans);
+      cursor: pointer;
+    }
+
+    .filter-pill.active {
+      background: var(--ink);
+      border-color: var(--ink);
+      color: #ffffff;
     }
 
     table {
       width: 100%;
       border-collapse: collapse;
-      font-size: 12px;
+      font-size: 13px;
     }
 
     th, td {
       text-align: left;
-      padding: 10px 8px;
+      padding: 12px 10px;
       border-bottom: 1px solid var(--border);
     }
 
-    th { color: var(--muted); font-weight: 600; font-size: 11px; text-transform: uppercase; }
-    tr:hover td { background: rgba(255, 255, 255, 0.02); }
-    tr.clickable { cursor: pointer; }
+    th {
+      color: var(--muted);
+      font-weight: 600;
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      background: var(--surface-subtle);
+    }
+
+    tbody tr.clickable { cursor: pointer; transition: background 0.12s; }
+    tbody tr.clickable:hover td { background: var(--blue-soft); }
 
     .empty {
       text-align: center;
-      padding: 24px;
+      padding: 28px 16px;
       color: var(--muted);
       font-size: 13px;
     }
 
-    @media (max-width: 960px) {
+    /* Dark Contrast API Inspector Card */
+    .inspector-card {
+      background: var(--ink);
+      border: 1px solid #1e293b;
+      border-radius: 16px;
+      padding: 20px;
+      color: #f8fafc;
+      box-shadow: var(--shadow-md);
+    }
+
+    .inspector-card .card-title { color: #ffffff; }
+    .inspector-card .card-sub { color: #94a3b8; }
+
+    pre {
+      margin: 0;
+      background: #020617;
+      border: 1px solid rgba(148, 163, 184, 0.18);
+      border-radius: 12px;
+      padding: 14px;
+      font-family: var(--mono);
+      font-size: 12px;
+      line-height: 1.55;
+      color: #e2e8f0;
+      overflow-x: auto;
+      max-height: 230px;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      right: 24px;
+      bottom: 24px;
+      background: var(--ink);
+      color: #ffffff;
+      padding: 12px 16px;
+      border-radius: 12px;
+      font-size: 13px;
+      font-weight: 500;
+      box-shadow: 0 12px 28px rgba(10, 11, 13, 0.25);
+      border-left: 4px solid var(--blue);
+      opacity: 0;
+      transform: translateY(10px);
+      pointer-events: none;
+      transition: all 0.2s ease;
+      z-index: 50;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    @media (max-width: 1080px) {
+      .kpi-grid { grid-template-columns: repeat(2, 1fr); }
       .grid { grid-template-columns: 1fr; }
+      .pipeline { grid-template-columns: repeat(3, 1fr); }
+    }
+
+    @media (max-width: 640px) {
+      .kpi-grid { grid-template-columns: 1fr; }
       .pipeline { grid-template-columns: repeat(2, 1fr); }
+      .methods { grid-template-columns: repeat(2, 1fr); }
+      .row { grid-template-columns: 1fr; }
     }
   </style>
 </head>
@@ -400,12 +719,15 @@
       <div class="brand">
         <div class="logo">N</div>
         <div>
-          <h1>Nocturnlearn Payment Console</h1>
-          <span>Go REST API · PostgreSQL 16 · Redpanda · Supabase Sync</span>
+          <h1 class="brand-title">
+            Nocturnlearn Payments
+            <span class="env-tag">Dashboard</span>
+          </h1>
+          <div class="brand-sub">Go REST API · PostgreSQL 16 · Redpanda · Supabase Sync</div>
         </div>
       </div>
       <div class="health-bar">
-        <span class="pill"><span id="dot-api" class="dot"></span> API</span>
+        <span class="pill"><span id="dot-api" class="dot"></span> API (<strong id="lbl-proto">...</strong>)</span>
         <span class="pill"><span id="dot-pg" class="dot"></span> Postgres: <strong id="lbl-pg">...</strong></span>
         <span class="pill"><span id="dot-rp" class="dot"></span> Redpanda: <strong id="lbl-rp">...</strong></span>
         <button class="btn btn-ghost btn-sm" onclick="checkHealth()">Refresh</button>
@@ -415,60 +737,106 @@
   </header>
 
   <main class="container">
-    <section class="pipeline">
-      <div class="pipe-step" id="step-1">
-        <div class="pipe-num">01 / AUTH</div>
-        <div class="pipe-title">Supabase JWT</div>
+    <div class="page-head">
+      <div>
+        <h2>Payment Operations Overview</h2>
+        <p>Pantau transaksi, simulasikan checkout kursus, dan verifikasi sinkronisasi event Redpanda secara real-time.</p>
       </div>
-      <div class="pipe-step" id="step-2">
-        <div class="pipe-num">02 / POSTGRES</div>
-        <div class="pipe-title">Save PENDING</div>
+      <div class="actions">
+        <button id="btn-gen-jwt" class="btn btn-dark btn-sm" onclick="generateDevJWT()">Generate Dev JWT</button>
+        <button class="btn btn-ghost btn-sm" onclick="loadTransactions()">Sync Transactions</button>
       </div>
-      <div class="pipe-step" id="step-3">
-        <div class="pipe-num">03 / REDPANDA</div>
-        <div class="pipe-title">payment.initiated</div>
+    </div>
+
+    <!-- KPI Metrics -->
+    <section class="kpi-grid">
+      <div class="kpi-card featured">
+        <div class="kpi-top">
+          <span>Settled Volume</span>
+          <span class="kpi-chip">PAID</span>
+        </div>
+        <div class="kpi-value tabular" id="kpi-volume">Rp 0</div>
+        <div class="kpi-foot" id="kpi-volume-sub">Menunggu transaksi berhasil</div>
       </div>
-      <div class="pipe-step" id="step-4">
-        <div class="pipe-num">04 / WEBHOOK</div>
-        <div class="pipe-title">HMAC-SHA256</div>
+      <div class="kpi-card">
+        <div class="kpi-top">
+          <span>Total Transactions</span>
+        </div>
+        <div class="kpi-value tabular" id="kpi-total">0</div>
+        <div class="kpi-foot">Tersimpan di PostgreSQL lokal</div>
       </div>
-      <div class="pipe-step" id="step-5">
-        <div class="pipe-num">05 / REDPANDA</div>
-        <div class="pipe-title">payment.succeeded</div>
+      <div class="kpi-card">
+        <div class="kpi-top">
+          <span>Success Rate</span>
+        </div>
+        <div class="kpi-value tabular" id="kpi-rate">0%</div>
+        <div class="kpi-foot" id="kpi-paid-count">0 transaksi PAID</div>
       </div>
-      <div class="pipe-step" id="step-6">
-        <div class="pipe-num">06 / WORKER</div>
-        <div class="pipe-title">Supabase Enroll</div>
+      <div class="kpi-card">
+        <div class="kpi-top">
+          <span>Pending Settlement</span>
+        </div>
+        <div class="kpi-value tabular" id="kpi-pending">0</div>
+        <div class="kpi-foot">Menunggu callback webhook</div>
+      </div>
+    </section>
+
+    <!-- Pipeline Progress -->
+    <section class="pipeline-wrap">
+      <div class="pipeline-label">Event Streaming Pipeline</div>
+      <div class="pipeline">
+        <div class="pipe-step" id="step-1">
+          <div class="pipe-num">01 · Auth</div>
+          <div class="pipe-title">Supabase JWT</div>
+        </div>
+        <div class="pipe-step" id="step-2">
+          <div class="pipe-num">02 · Postgres</div>
+          <div class="pipe-title">Save PENDING</div>
+        </div>
+        <div class="pipe-step" id="step-3">
+          <div class="pipe-num">03 · Redpanda</div>
+          <div class="pipe-title">payment.initiated</div>
+        </div>
+        <div class="pipe-step" id="step-4">
+          <div class="pipe-num">04 · Webhook</div>
+          <div class="pipe-title">HMAC-SHA256</div>
+        </div>
+        <div class="pipe-step" id="step-5">
+          <div class="pipe-num">05 · Redpanda</div>
+          <div class="pipe-title">payment.succeeded</div>
+        </div>
+        <div class="pipe-step" id="step-6">
+          <div class="pipe-num">06 · Worker</div>
+          <div class="pipe-title">Supabase Enroll</div>
+        </div>
       </div>
     </section>
 
     <div class="grid">
+      <!-- Left Column: Auth & Create Payment -->
       <div class="stack">
-        <!-- Auth Card -->
         <section class="card">
           <div class="card-header">
             <div>
-              <h2 class="card-title">1. Supabase JWT Authentication</h2>
-              <div class="card-sub">Paste token login Next.js atau generate dev JWT (khusus APP_ENV=development)</div>
+              <h3 class="card-title">Supabase Authentication</h3>
+              <div class="card-sub">Token Bearer untuk <code>POST /payments/initiate</code></div>
             </div>
-            <button id="btn-gen-jwt" class="btn btn-ghost btn-sm" onclick="generateDevJWT()">Generate Dev JWT</button>
           </div>
           <div class="field">
-            <label for="user-id">User UUID (`sub` claim untuk dev JWT)</label>
+            <label for="user-id">User UUID (claim <code>sub</code>)</label>
             <input id="user-id" class="mono" value="11111111-1111-1111-1111-111111111111" />
           </div>
           <div class="field" style="margin-bottom:0">
             <label for="jwt-token">Bearer JWT Token</label>
-            <textarea id="jwt-token" class="mono" rows="3" placeholder="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."></textarea>
+            <textarea id="jwt-token" class="mono" rows="3" placeholder="Paste Supabase JWT atau klik Generate Dev JWT..."></textarea>
           </div>
         </section>
 
-        <!-- Checkout Card -->
         <section class="card">
           <div class="card-header">
             <div>
-              <h2 class="card-title">2. Course Checkout Simulator</h2>
-              <div class="card-sub">Memanggil <code>POST /api/v1/payments/initiate</code></div>
+              <h3 class="card-title">Create Payment</h3>
+              <div class="card-sub">Simulasi checkout kursus ke <code>POST /api/v1/payments/initiate</code></div>
             </div>
           </div>
 
@@ -479,21 +847,21 @@
                 <div class="course-name">Full-Stack Go &amp; Redpanda Microservices</div>
                 <div class="course-id">550e8400-e29b-41d4-a716-446655440000</div>
               </div>
-              <div class="course-price">Rp 150.000</div>
+              <div class="course-price tabular">Rp 150.000</div>
             </button>
             <button type="button" class="course-opt" data-id="660e8400-e29b-41d4-a716-446655440001" data-amount="249000" onclick="selectCourse(this)">
               <div>
                 <div class="course-name">Next.js App Router + Supabase Production</div>
                 <div class="course-id">660e8400-e29b-41d4-a716-446655440001</div>
               </div>
-              <div class="course-price">Rp 249.000</div>
+              <div class="course-price tabular">Rp 249.000</div>
             </button>
             <button type="button" class="course-opt" data-id="770e8400-e29b-41d4-a716-446655440002" data-amount="199000" onclick="selectCourse(this)">
               <div>
                 <div class="course-name">PostgreSQL Internals &amp; Query Tuning</div>
                 <div class="course-id">770e8400-e29b-41d4-a716-446655440002</div>
               </div>
-              <div class="course-price">Rp 199.000</div>
+              <div class="course-price tabular">Rp 199.000</div>
             </button>
           </div>
 
@@ -504,7 +872,7 @@
             </div>
             <div class="field">
               <label for="amount">Amount (IDR)</label>
-              <input id="amount" type="number" min="1" value="150000" />
+              <input id="amount" class="tabular" type="number" min="1" value="150000" />
             </div>
           </div>
 
@@ -520,19 +888,19 @@
         </section>
       </div>
 
+      <!-- Right Column: Active Session, Transactions Table, Inspector -->
       <div class="stack">
-        <!-- Active Transaction Card -->
         <section class="card">
           <div class="card-header">
             <div>
-              <h2 class="card-title">3. Active Transaction &amp; Webhook Simulator</h2>
-              <div class="card-sub">Verifikasi status &amp; simulasi callback gateway dengan HMAC-SHA256</div>
+              <h3 class="card-title">Active Transaction &amp; Webhook Simulator</h3>
+              <div class="card-sub">Detail transaksi aktif dan simulasi callback payment gateway</div>
             </div>
             <span id="active-status-badge" class="badge badge-PENDING" style="display:none">PENDING</span>
           </div>
 
           <div id="active-empty" class="empty">
-            Belum ada transaksi aktif. Klik <strong>Initiate Payment</strong> atau pilih transaksi di tabel riwayat.
+            Belum ada transaksi aktif. Buat transaksi baru atau pilih baris dari tabel <strong>Recent Transactions</strong>.
           </div>
 
           <div id="active-panel" style="display:none">
@@ -546,32 +914,47 @@
                 <div class="kv-val mono" id="tx-course">-</div>
               </div>
               <div>
-                <div class="kv-label">Amount / Method</div>
-                <div class="kv-val" id="tx-amount">-</div>
+                <div class="kv-label">Amount &amp; Method</div>
+                <div class="kv-val tabular" id="tx-amount">-</div>
               </div>
               <div>
-                <div class="kv-label">Paid At / Expires At</div>
-                <div class="kv-val mono" id="tx-time">-</div>
+                <div class="kv-label">Timestamp</div>
+                <div class="kv-val tabular" id="tx-time">-</div>
               </div>
             </div>
 
             <div class="actions">
-              <a id="btn-mock-pay" class="btn btn-primary btn-sm" href="#" target="_blank" rel="noopener">Open Mock Checkout ↗</a>
-              <button class="btn btn-emerald btn-sm" onclick="simulateWebhook('SETTLED')">Simulate SETTLED (HMAC)</button>
+              <a id="btn-mock-pay" class="btn btn-dark btn-sm" href="#" target="_blank" rel="noopener">Open Mock Checkout ↗</a>
+              <button class="btn btn-emerald btn-sm" onclick="simulateWebhook('SETTLED')">Simulate SETTLED</button>
               <button class="btn btn-rose btn-sm" onclick="simulateWebhook('FAILED')">Simulate FAILED</button>
-              <button class="btn btn-ghost btn-sm" onclick="verifyActivePayment()">Verify (`GET /verify`)</button>
+              <button class="btn btn-ghost btn-sm" onclick="verifyActivePayment()">Verify Status</button>
+            </div>
+
+            <div class="actions" style="margin-top:10px;padding-top:10px;border-top:1px solid var(--border);">
+              <select id="patch-method" style="width:auto;min-width:140px;padding:7px 10px;font-size:12px;">
+                <option value="qris">QRIS</option>
+                <option value="va">Virtual Acc (VA)</option>
+                <option value="ewallet">E-Wallet</option>
+                <option value="card">Card</option>
+              </select>
+              <button id="btn-patch-tx" class="btn btn-ghost btn-sm" onclick="updateActiveMethod()">Update Method (PATCH)</button>
+              <button id="btn-delete-tx" class="btn btn-rose btn-sm" onclick="deleteActivePayment()">Cancel Tx (DELETE)</button>
             </div>
           </div>
         </section>
 
-        <!-- Transaction History -->
         <section class="card">
           <div class="card-header">
             <div>
-              <h2 class="card-title">4. Riwayat Transaksi PostgreSQL</h2>
-              <div class="card-sub"><code>GET /api/v1/payments</code> untuk user saat ini</div>
+              <h3 class="card-title">Recent Transactions</h3>
+              <div class="card-sub">Data dari <code>GET /api/v1/payments</code></div>
             </div>
-            <button class="btn btn-ghost btn-sm" onclick="loadTransactions()">Reload</button>
+            <div class="filter-pills">
+              <button type="button" class="filter-pill active" data-filter="ALL" onclick="setFilter(this)">All</button>
+              <button type="button" class="filter-pill" data-filter="PAID" onclick="setFilter(this)">Paid</button>
+              <button type="button" class="filter-pill" data-filter="PENDING" onclick="setFilter(this)">Pending</button>
+              <button type="button" class="filter-pill" data-filter="FAILED" onclick="setFilter(this)">Failed</button>
+            </div>
           </div>
           <div style="overflow-x:auto">
             <table>
@@ -585,22 +968,22 @@
                 </tr>
               </thead>
               <tbody id="tx-table-body">
-                <tr><td colspan="5" class="empty">Masukkan JWT lalu klik Reload untuk melihat transaksi.</td></tr>
+                <tr><td colspan="5" class="empty">Masukkan JWT atau klik <strong>Generate Dev JWT</strong> untuk memuat transaksi.</td></tr>
               </tbody>
             </table>
           </div>
         </section>
 
-        <!-- API Inspector -->
-        <section class="card">
+        <section class="inspector-card">
           <div class="card-header">
             <div>
-              <h2 class="card-title">5. Live API Response Inspector</h2>
-              <div class="card-sub" id="inspector-meta">Menunggu request...</div>
+              <h3 class="card-title">API Response Inspector</h3>
+              <div class="card-sub" id="inspector-meta">Menunggu aktivitas...</div>
             </div>
+            <button class="btn btn-ghost btn-sm" style="background:#1e293b;color:#f8fafc;border-color:#334155" onclick="copyInspector()">Copy JSON</button>
           </div>
           <pre id="inspector-output">{
-  "ready": true,
+  "status": "ready",
   "hint": "Klik 'Generate Dev JWT' lalu 'Initiate Payment' untuk memulai."
 }</pre>
         </section>
@@ -608,9 +991,21 @@
     </div>
   </main>
 
+  <div id="toast" class="toast"></div>
+
   <script>
     let selectedMethod = "qris";
     let activeTx = null;
+    let allTransactions = [];
+    let currentFilter = "ALL";
+
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      clearTimeout(el._timer);
+      el._timer = setTimeout(() => el.classList.remove("show"), 3200);
+    }
 
     function formatIDR(n) {
       return new Intl.NumberFormat("id-ID", { style: "currency", currency: "IDR", maximumFractionDigits: 0 }).format(n);
@@ -619,6 +1014,11 @@
     function setInspector(label, status, data) {
       document.getElementById("inspector-meta").textContent = `${label} · HTTP ${status} · ${new Date().toLocaleTimeString()}`;
       document.getElementById("inspector-output").textContent = JSON.stringify(data, null, 2);
+    }
+
+    function copyInspector() {
+      const txt = document.getElementById("inspector-output").textContent;
+      navigator.clipboard?.writeText(txt).then(() => showToast("JSON disalin ke clipboard"));
     }
 
     function setPipeline(stage) {
@@ -641,6 +1041,7 @@
         const rp = data.services?.redpanda || "down";
 
         document.getElementById("dot-api").className = "dot up";
+        document.getElementById("lbl-proto").textContent = data.protocol || "HTTP/1.1";
         document.getElementById("dot-pg").className = `dot ${pg === "up" ? "up" : "down"}`;
         document.getElementById("dot-rp").className = `dot ${rp === "up" ? "up" : "down"}`;
         document.getElementById("lbl-pg").textContent = pg.toUpperCase();
@@ -682,14 +1083,17 @@
         document.getElementById("jwt-token").value = data.token;
         localStorage.setItem("nl_dev_jwt", data.token);
         setPipeline(1);
+        showToast("Dev JWT berhasil dibuat");
         loadTransactions();
+      } else {
+        showToast(data.error || "Gagal membuat Dev JWT");
       }
     }
 
     async function initiatePayment() {
       const token = getJWT();
       if (!token) {
-        alert("Masukkan Bearer JWT terlebih dahulu atau klik 'Generate Dev JWT'.");
+        showToast("Masukkan Bearer JWT atau klik Generate Dev JWT terlebih dahulu");
         return;
       }
 
@@ -723,7 +1127,10 @@
           expires_at: data.expires_at
         });
         setPipeline(3);
+        showToast(`Transaksi ${data.transaction_id} dibuat`);
         loadTransactions();
+      } else {
+        showToast(data.error || "Gagal membuat transaksi");
       }
     }
 
@@ -733,19 +1140,74 @@
       document.getElementById("active-panel").style.display = "block";
 
       const badge = document.getElementById("active-status-badge");
-      badge.style.display = "inline-block";
+      badge.style.display = "inline-flex";
       badge.textContent = tx.status;
       badge.className = `badge badge-${tx.status}`;
 
       document.getElementById("tx-id").textContent = tx.transaction_id;
       document.getElementById("tx-course").textContent = tx.course_id;
-      document.getElementById("tx-amount").textContent = `${formatIDR(tx.amount || 0)} (${(tx.payment_method || "-").toUpperCase()})`;
-      document.getElementById("tx-time").textContent = tx.paid_at ? `Paid: ${new Date(tx.paid_at).toLocaleString()}` : `Exp: ${new Date(tx.expires_at).toLocaleString()}`;
+      document.getElementById("tx-amount").textContent = `${formatIDR(tx.amount || 0)} · ${(tx.payment_method || "-").toUpperCase()}`;
+      document.getElementById("tx-time").textContent = tx.paid_at
+        ? `Paid: ${new Date(tx.paid_at).toLocaleString()}`
+        : `Expires: ${new Date(tx.expires_at).toLocaleString()}`;
       document.getElementById("btn-mock-pay").href = `/mock-pay/${tx.transaction_id}`;
+      document.getElementById("patch-method").value = (tx.payment_method || "qris").toLowerCase();
+      const isPending = tx.status === "PENDING";
+      document.getElementById("btn-patch-tx").disabled = !isPending;
+      document.getElementById("btn-delete-tx").disabled = !isPending;
 
       if (tx.status === "PAID") setPipeline(6);
       else if (tx.status === "FAILED" || tx.status === "EXPIRED") setPipeline(4);
       else setPipeline(3);
+    }
+
+    async function updateActiveMethod() {
+      if (!activeTx) return;
+      const token = getJWT();
+      if (!token) return;
+
+      const method = document.getElementById("patch-method").value;
+      const res = await fetch(`/api/v1/payments/${activeTx.transaction_id}`, {
+        method: "PATCH",
+        headers: {
+          "Content-Type": "application/json",
+          "Authorization": `Bearer ${token}`
+        },
+        body: JSON.stringify({ payment_method: method })
+      });
+      const data = await res.json();
+      setInspector(`PATCH /api/v1/payments/${activeTx.transaction_id}`, res.status, data);
+      if (res.ok) {
+        setActiveTransaction(data);
+        showToast(`Metode pembayaran diperbarui ke ${method.toUpperCase()}`);
+        loadTransactions();
+      } else {
+        showToast(data.error || "Gagal memperbarui transaksi");
+      }
+    }
+
+    async function deleteActivePayment() {
+      if (!activeTx) return;
+      const token = getJWT();
+      if (!token) return;
+
+      const txId = activeTx.transaction_id;
+      const res = await fetch(`/api/v1/payments/${txId}`, {
+        method: "DELETE",
+        headers: { "Authorization": `Bearer ${token}` }
+      });
+      const data = await res.json();
+      setInspector(`DELETE /api/v1/payments/${txId}`, res.status, data);
+      if (res.ok) {
+        activeTx = null;
+        document.getElementById("active-panel").style.display = "none";
+        document.getElementById("active-empty").style.display = "block";
+        document.getElementById("active-status-badge").style.display = "none";
+        showToast(`Transaksi ${txId} dibatalkan dan dihapus`);
+        loadTransactions();
+      } else {
+        showToast(data.error || "Gagal menghapus transaksi");
+      }
     }
 
     async function simulateWebhook(status) {
@@ -764,8 +1226,11 @@
       const data = await res.json();
       setInspector(`POST /api/v1/dev/simulate-webhook (${status})`, res.status, data);
       if (res.ok) {
+        showToast(`Webhook ${status} terkirim`);
         await verifyActivePayment();
         await loadTransactions();
+      } else {
+        showToast(data.error || "Simulasi webhook gagal");
       }
     }
 
@@ -784,6 +1249,49 @@
       }
     }
 
+    function updateKPIs(items) {
+      const paid = items.filter(t => t.status === "PAID");
+      const pending = items.filter(t => t.status === "PENDING");
+      const volume = paid.reduce((acc, t) => acc + (t.amount || 0), 0);
+      const rate = items.length ? Math.round((paid.length / items.length) * 100) : 0;
+
+      document.getElementById("kpi-volume").textContent = formatIDR(volume);
+      document.getElementById("kpi-volume-sub").textContent = `${paid.length} transaksi selesai disinkronkan`;
+      document.getElementById("kpi-total").textContent = String(items.length);
+      document.getElementById("kpi-rate").textContent = `${rate}%`;
+      document.getElementById("kpi-paid-count").textContent = `${paid.length} dari ${items.length} PAID`;
+      document.getElementById("kpi-pending").textContent = String(pending.length);
+    }
+
+    function setFilter(btn) {
+      document.querySelectorAll(".filter-pill").forEach(el => el.classList.remove("active"));
+      btn.classList.add("active");
+      currentFilter = btn.dataset.filter;
+      renderTable();
+    }
+
+    function renderTable() {
+      const tbody = document.getElementById("tx-table-body");
+      const filtered = currentFilter === "ALL"
+        ? allTransactions
+        : allTransactions.filter(t => t.status === currentFilter);
+
+      if (filtered.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="5" class="empty">Tidak ada transaksi pada filter <strong>${currentFilter}</strong>.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = filtered.map(tx => `
+        <tr class="clickable" onclick='selectHistoryTx(${JSON.stringify(tx)})'>
+          <td class="mono">${tx.transaction_id}</td>
+          <td class="tabular"><strong>${formatIDR(tx.amount)}</strong></td>
+          <td>${tx.payment_method.toUpperCase()}</td>
+          <td><span class="badge badge-${tx.status}">${tx.status}</span></td>
+          <td class="tabular">${new Date(tx.created_at).toLocaleString()}</td>
+        </tr>
+      `).join("");
+    }
+
     async function loadTransactions() {
       const token = getJWT();
       if (!token) return;
@@ -799,21 +1307,9 @@
         return;
       }
 
-      const items = data.transactions || [];
-      if (items.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="5" class="empty">Belum ada transaksi untuk user ini.</td></tr>`;
-        return;
-      }
-
-      tbody.innerHTML = items.map(tx => `
-        <tr class="clickable" onclick='selectHistoryTx(${JSON.stringify(tx)})'>
-          <td class="mono">${tx.transaction_id}</td>
-          <td>${formatIDR(tx.amount)}</td>
-          <td>${tx.payment_method.toUpperCase()}</td>
-          <td><span class="badge badge-${tx.status}">${tx.status}</span></td>
-          <td>${new Date(tx.created_at).toLocaleString()}</td>
-        </tr>
-      `).join("");
+      allTransactions = data.transactions || [];
+      updateKPIs(allTransactions);
+      renderTable();
     }
 
     function selectHistoryTx(tx) {

@@ -77,6 +77,42 @@ func (s *stubRepo) ListTransactionsByUser(_ context.Context, userID string, limi
 	return out, nil
 }
 
+func (s *stubRepo) UpdatePendingTransaction(
+	_ context.Context,
+	id, paymentMethod string,
+	amount int64,
+	currency string,
+) (*domain.Transaction, error) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	tx, ok := s.transactions[id]
+	if !ok {
+		return nil, domain.ErrTransactionNotFound
+	}
+	if tx.Status != domain.StatusPending {
+		return nil, domain.ErrInvalidStatusTransition
+	}
+	tx.PaymentMethod = paymentMethod
+	tx.Amount = amount
+	tx.Currency = currency
+	cp := *tx
+	return &cp, nil
+}
+
+func (s *stubRepo) DeletePendingTransaction(_ context.Context, id string) error {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	tx, ok := s.transactions[id]
+	if !ok {
+		return domain.ErrTransactionNotFound
+	}
+	if tx.Status != domain.StatusPending {
+		return domain.ErrInvalidStatusTransition
+	}
+	delete(s.transactions, id)
+	return nil
+}
+
 func (s *stubRepo) TransitionStatus(
 	_ context.Context,
 	id string,
@@ -284,5 +320,95 @@ func TestUIAndDevEndpoints(t *testing.T) {
 	r.ServeHTTP(rec, req)
 	if rec.Code != http.StatusOK || !strings.Contains(rec.Body.String(), initResp.TransactionID) {
 		t.Fatalf("expected transaction in list, got %d: %s", rec.Code, rec.Body.String())
+	}
+}
+
+func TestCRUDMethodsAndProtocolInfo(t *testing.T) {
+	const jwtSecret = "jwt-secret"
+	logger := slog.New(slog.NewTextHandler(io.Discard, nil))
+	repo := newStubRepo()
+	pub := &stubPub{}
+	svc := service.NewPaymentService(repo, pub, service.PaymentServiceConfig{
+		BaseURL:       "http://localhost:8080",
+		WebhookSecret: "wh-secret",
+		IsDevelopment: true,
+	}, logger)
+
+	h := NewPaymentHandler(svc, true, logger)
+	healthH := NewHealthHandler(svc)
+
+	r := chi.NewRouter()
+	r.Use(StructuredLogger(logger))
+	r.Get("/api/v1/protocol", healthH.ProtocolInfo)
+	r.Group(func(r chi.Router) {
+		r.Use(SupabaseJWTAuth(jwtSecret))
+		r.Post("/api/v1/payments/initiate", h.InitiatePayment)
+		r.Put("/api/v1/payments/{transaction_id}", h.UpdatePayment)
+		r.Patch("/api/v1/payments/{transaction_id}", h.UpdatePayment)
+		r.Delete("/api/v1/payments/{transaction_id}", h.DeletePayment)
+		r.Get("/api/v1/payments/{transaction_id}/verify", h.VerifyPayment)
+	})
+
+	// 1. Protocol endpoint reports HTTP/1.0 when requested with HTTP/1.0
+	req := httptest.NewRequest(http.MethodGet, "/api/v1/protocol", nil)
+	req.Proto = "HTTP/1.0"
+	req.ProtoMajor = 1
+	req.ProtoMinor = 0
+	rec := httptest.NewRecorder()
+	r.ServeHTTP(rec, req)
+	if rec.Code != http.StatusOK || rec.Header().Get("X-HTTP-Protocol") != "HTTP/1.0" {
+		t.Fatalf("expected HTTP/1.0 protocol header, got %d header=%q", rec.Code, rec.Header().Get("X-HTTP-Protocol"))
+	}
+
+	token := signTestJWT(t, jwtSecret, "11111111-1111-1111-1111-111111111111")
+
+	// 2. POST initiate
+	req = httptest.NewRequest(http.MethodPost, "/api/v1/payments/initiate",
+		bytes.NewBufferString(`{"course_id":"550e8400-e29b-41d4-a716-446655440000","amount":150000,"payment_method":"qris"}`))
+	req.Header.Set("Authorization", "Bearer "+token)
+	rec = httptest.NewRecorder()
+	r.ServeHTTP(rec, req)
+	if rec.Code != http.StatusCreated {
+		t.Fatalf("expected 201, got %d", rec.Code)
+	}
+	var initResp domain.InitiatePaymentResponse
+	_ = json.Unmarshal(rec.Body.Bytes(), &initResp)
+
+	// 3. PATCH update payment_method
+	req = httptest.NewRequest(http.MethodPatch, "/api/v1/payments/"+initResp.TransactionID,
+		bytes.NewBufferString(`{"payment_method":"va"}`))
+	req.Header.Set("Authorization", "Bearer "+token)
+	rec = httptest.NewRecorder()
+	r.ServeHTTP(rec, req)
+	if rec.Code != http.StatusOK || !strings.Contains(rec.Body.String(), `"payment_method":"va"`) {
+		t.Fatalf("expected 200 with updated method va, got %d: %s", rec.Code, rec.Body.String())
+	}
+
+	// 4. PUT update amount
+	req = httptest.NewRequest(http.MethodPut, "/api/v1/payments/"+initResp.TransactionID,
+		bytes.NewBufferString(`{"amount":225000}`))
+	req.Header.Set("Authorization", "Bearer "+token)
+	rec = httptest.NewRecorder()
+	r.ServeHTTP(rec, req)
+	if rec.Code != http.StatusOK || !strings.Contains(rec.Body.String(), `"amount":225000`) {
+		t.Fatalf("expected 200 with updated amount 225000, got %d: %s", rec.Code, rec.Body.String())
+	}
+
+	// 5. DELETE pending transaction
+	req = httptest.NewRequest(http.MethodDelete, "/api/v1/payments/"+initResp.TransactionID, nil)
+	req.Header.Set("Authorization", "Bearer "+token)
+	rec = httptest.NewRecorder()
+	r.ServeHTTP(rec, req)
+	if rec.Code != http.StatusOK || !strings.Contains(rec.Body.String(), `"deleted":true`) {
+		t.Fatalf("expected 200 deleted=true, got %d: %s", rec.Code, rec.Body.String())
+	}
+
+	// 6. GET verify after delete -> 404
+	req = httptest.NewRequest(http.MethodGet, "/api/v1/payments/"+initResp.TransactionID+"/verify", nil)
+	req.Header.Set("Authorization", "Bearer "+token)
+	rec = httptest.NewRecorder()
+	r.ServeHTTP(rec, req)
+	if rec.Code != http.StatusNotFound {
+		t.Fatalf("expected 404 after delete, got %d", rec.Code)
 	}
 }

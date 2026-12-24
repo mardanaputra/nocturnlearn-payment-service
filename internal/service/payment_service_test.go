@@ -73,6 +73,43 @@ func (m *memoryTransactionRepo) ListTransactionsByUser(_ context.Context, userID
 	return out, nil
 }
 
+func (m *memoryTransactionRepo) UpdatePendingTransaction(
+	_ context.Context,
+	id, paymentMethod string,
+	amount int64,
+	currency string,
+) (*domain.Transaction, error) {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	tx, ok := m.transactions[id]
+	if !ok {
+		return nil, domain.ErrTransactionNotFound
+	}
+	if tx.Status != domain.StatusPending {
+		return nil, domain.ErrInvalidStatusTransition
+	}
+	tx.PaymentMethod = paymentMethod
+	tx.Amount = amount
+	tx.Currency = currency
+	tx.UpdatedAt = time.Now().UTC()
+	cp := *tx
+	return &cp, nil
+}
+
+func (m *memoryTransactionRepo) DeletePendingTransaction(_ context.Context, id string) error {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	tx, ok := m.transactions[id]
+	if !ok {
+		return domain.ErrTransactionNotFound
+	}
+	if tx.Status != domain.StatusPending {
+		return domain.ErrInvalidStatusTransition
+	}
+	delete(m.transactions, id)
+	return nil
+}
+
 func (m *memoryTransactionRepo) TransitionStatus(
 	_ context.Context,
 	id string,
@@ -333,5 +370,85 @@ func TestVerifyWebhookSignature(t *testing.T) {
 	}
 	if svc.VerifyWebhookSignature(body, "") {
 		t.Fatal("expected empty signature to fail")
+	}
+}
+
+func TestUpdateAndDeletePayment(t *testing.T) {
+	repo := newMemoryRepo()
+	pub := &memoryPublisher{}
+	svc := newTestService(repo, pub)
+
+	userID := "11111111-1111-1111-1111-111111111111"
+	otherUser := "22222222-2222-2222-2222-222222222222"
+
+	resp, err := svc.InitiatePayment(context.Background(), userID, domain.InitiatePaymentRequest{
+		CourseID:      "550e8400-e29b-41d4-a716-446655440000",
+		Amount:        150000,
+		Currency:      "IDR",
+		PaymentMethod: "qris",
+	})
+	if err != nil {
+		t.Fatalf("initiate failed: %v", err)
+	}
+
+	// Update by another user -> ErrForbidden
+	_, err = svc.UpdatePayment(context.Background(), otherUser, resp.TransactionID, domain.UpdatePaymentRequest{
+		PaymentMethod: "va",
+	})
+	if !errors.Is(err, domain.ErrForbidden) {
+		t.Fatalf("expected ErrForbidden for other user update, got %v", err)
+	}
+
+	// Update method and amount by owner -> succeeds
+	newAmount := int64(200000)
+	updated, err := svc.UpdatePayment(context.Background(), userID, resp.TransactionID, domain.UpdatePaymentRequest{
+		PaymentMethod: "VA",
+		Amount:        &newAmount,
+	})
+	if err != nil {
+		t.Fatalf("update failed: %v", err)
+	}
+	if updated.PaymentMethod != "va" || updated.Amount != 200000 {
+		t.Fatalf("unexpected updated fields: %+v", updated)
+	}
+
+	// Delete pending by owner -> succeeds
+	delResp, err := svc.DeletePayment(context.Background(), userID, resp.TransactionID)
+	if err != nil {
+		t.Fatalf("delete failed: %v", err)
+	}
+	if !delResp.Deleted || delResp.TransactionID != resp.TransactionID {
+		t.Fatalf("unexpected delete response: %+v", delResp)
+	}
+
+	// Verify deleted transaction returns ErrTransactionNotFound
+	_, err = svc.VerifyPayment(context.Background(), userID, resp.TransactionID)
+	if !errors.Is(err, domain.ErrTransactionNotFound) {
+		t.Fatalf("expected ErrTransactionNotFound after delete, got %v", err)
+	}
+
+	// Paid transaction cannot be updated or deleted
+	paidResp, err := svc.InitiatePayment(context.Background(), userID, domain.InitiatePaymentRequest{
+		CourseID:      "660e8400-e29b-41d4-a716-446655440001",
+		Amount:        120000,
+		PaymentMethod: "qris",
+	})
+	if err != nil {
+		t.Fatalf("second initiate failed: %v", err)
+	}
+	if err := svc.HandleWebhook(context.Background(), domain.WebhookRequest{
+		TransactionID: paidResp.TransactionID,
+		Status:        "SETTLED",
+	}); err != nil {
+		t.Fatalf("webhook failed: %v", err)
+	}
+
+	_, err = svc.UpdatePayment(context.Background(), userID, paidResp.TransactionID, domain.UpdatePaymentRequest{PaymentMethod: "card"})
+	if !errors.Is(err, domain.ErrInvalidStatusTransition) {
+		t.Fatalf("expected ErrInvalidStatusTransition on PAID update, got %v", err)
+	}
+	_, err = svc.DeletePayment(context.Background(), userID, paidResp.TransactionID)
+	if !errors.Is(err, domain.ErrInvalidStatusTransition) {
+		t.Fatalf("expected ErrInvalidStatusTransition on PAID delete, got %v", err)
 	}
 }

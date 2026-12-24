@@ -63,9 +63,14 @@ func main() {
 
 	router := buildRouter(cfg, logger, paymentHandler, healthHandler, uiHandler)
 
+	protocols := new(http.Protocols)
+	protocols.SetHTTP1(true)
+	protocols.SetUnencryptedHTTP2(true)
+
 	srv := &http.Server{
 		Addr:              fmt.Sprintf(":%s", cfg.AppPort),
 		Handler:           router,
+		Protocols:         protocols,
 		ReadHeaderTimeout: 5 * time.Second,
 		ReadTimeout:       15 * time.Second,
 		WriteTimeout:      15 * time.Second,
@@ -74,7 +79,7 @@ func main() {
 
 	errCh := make(chan error, 1)
 	go func() {
-		logger.Info("starting payment API server", "port", cfg.AppPort, "env", cfg.AppEnv)
+		logger.Info("starting payment API server", "port", cfg.AppPort, "env", cfg.AppEnv, "protocols", "HTTP/1.0, HTTP/1.1, HTTP/2.0 (h2c)")
 		if err := srv.ListenAndServe(); err != nil && !errors.Is(err, http.ErrServerClosed) {
 			errCh <- err
 		}
@@ -113,6 +118,7 @@ func buildRouter(
 
 	r.Route("/api/v1", func(r chi.Router) {
 		r.Get("/health", healthHandler.HealthCheck)
+		r.Get("/protocol", healthHandler.ProtocolInfo)
 		r.Post("/payments/webhook", paymentHandler.HandleWebhook)
 
 		if cfg.IsDevelopment() {
@@ -125,6 +131,9 @@ func buildRouter(
 			r.Get("/payments", paymentHandler.ListPayments)
 			r.Post("/payments/initiate", paymentHandler.InitiatePayment)
 			r.Get("/payments/{transaction_id}/verify", paymentHandler.VerifyPayment)
+			r.Put("/payments/{transaction_id}", paymentHandler.UpdatePayment)
+			r.Patch("/payments/{transaction_id}", paymentHandler.UpdatePayment)
+			r.Delete("/payments/{transaction_id}", paymentHandler.DeletePayment)
 		})
 	})
 

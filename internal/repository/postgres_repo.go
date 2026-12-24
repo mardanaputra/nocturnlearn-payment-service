@@ -18,6 +18,8 @@ type TransactionRepository interface {
 	CreateTransaction(ctx context.Context, tx *domain.Transaction) error
 	GetTransactionByID(ctx context.Context, id string) (*domain.Transaction, error)
 	ListTransactionsByUser(ctx context.Context, userID string, limit int) ([]*domain.Transaction, error)
+	UpdatePendingTransaction(ctx context.Context, id, paymentMethod string, amount int64, currency string) (*domain.Transaction, error)
+	DeletePendingTransaction(ctx context.Context, id string) error
 	TransitionStatus(
 		ctx context.Context,
 		id string,
@@ -169,6 +171,57 @@ func (r *PostgresRepository) ListTransactionsByUser(ctx context.Context, userID 
 		return nil, fmt.Errorf("iterate transactions: %w", err)
 	}
 	return result, nil
+}
+
+// UpdatePendingTransaction updates payment details while the transaction is still PENDING.
+func (r *PostgresRepository) UpdatePendingTransaction(
+	ctx context.Context,
+	id, paymentMethod string,
+	amount int64,
+	currency string,
+) (*domain.Transaction, error) {
+	const query = `
+		UPDATE transactions
+		SET payment_method = $1,
+		    amount = $2,
+		    currency = $3,
+		    updated_at = NOW()
+		WHERE id = $4 AND status = $5
+		RETURNING id, user_id::text, course_id::text, amount, currency, payment_method,
+		          status, COALESCE(payment_url, ''), external_ref, paid_at, expires_at, created_at, updated_at`
+
+	row := r.pool.QueryRow(ctx, query, paymentMethod, amount, currency, id, string(domain.StatusPending))
+	tx, err := scanTransaction(row)
+	if err == nil {
+		return tx, nil
+	}
+	if !errors.Is(err, pgx.ErrNoRows) {
+		return nil, fmt.Errorf("update pending transaction: %w", err)
+	}
+
+	current, getErr := r.GetTransactionByID(ctx, id)
+	if getErr != nil {
+		return nil, getErr
+	}
+	return nil, fmt.Errorf("%w: cannot update transaction with status %s", domain.ErrInvalidStatusTransition, current.Status)
+}
+
+// DeletePendingTransaction deletes a transaction only while it is still PENDING.
+func (r *PostgresRepository) DeletePendingTransaction(ctx context.Context, id string) error {
+	const query = `DELETE FROM transactions WHERE id = $1 AND status = $2`
+	tag, err := r.pool.Exec(ctx, query, id, string(domain.StatusPending))
+	if err != nil {
+		return fmt.Errorf("delete pending transaction: %w", err)
+	}
+	if tag.RowsAffected() > 0 {
+		return nil
+	}
+
+	current, getErr := r.GetTransactionByID(ctx, id)
+	if getErr != nil {
+		return getErr
+	}
+	return fmt.Errorf("%w: cannot delete transaction with status %s", domain.ErrInvalidStatusTransition, current.Status)
 }
 
 // TransitionStatus atomically transitions a transaction from fromStatus to toStatus.

@@ -36,17 +36,19 @@ func (r *statusRecorder) WriteHeader(code int) {
 	r.ResponseWriter.WriteHeader(code)
 }
 
-// StructuredLogger logs HTTP requests with status code and duration using slog.
+// StructuredLogger logs HTTP requests with protocol, status code, and duration using slog.
 func StructuredLogger(logger *slog.Logger) func(http.Handler) http.Handler {
 	return func(next http.Handler) http.Handler {
 		return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 			start := time.Now()
+			w.Header().Set("X-HTTP-Protocol", r.Proto)
 			rec := &statusRecorder{ResponseWriter: w, status: http.StatusOK}
 			next.ServeHTTP(rec, r)
 
 			logger.Info("http request",
 				"method", r.Method,
 				"path", r.URL.Path,
+				"protocol", r.Proto,
 				"status", rec.status,
 				"duration_ms", time.Since(start).Milliseconds(),
 				"remote_addr", r.RemoteAddr,
@@ -80,7 +82,7 @@ func DevelopmentCORS(isDev bool) func(http.Handler) http.Handler {
 					origin = "*"
 				}
 				w.Header().Set("Access-Control-Allow-Origin", origin)
-				w.Header().Set("Access-Control-Allow-Methods", "GET, POST, OPTIONS")
+				w.Header().Set("Access-Control-Allow-Methods", "GET, POST, PUT, PATCH, DELETE, OPTIONS")
 				w.Header().Set("Access-Control-Allow-Headers", "Authorization, Content-Type, X-Webhook-Signature")
 				if r.Method == http.MethodOptions {
 					w.WriteHeader(http.StatusNoContent)
