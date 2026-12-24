@@ -95,6 +95,15 @@ func (c *Consumer) processWithRetry(ctx context.Context, record *kgo.Record) err
 		if ctx.Err() != nil {
 			return ctx.Err()
 		}
+		if errors.Is(err, domain.ErrPermanentEventFailure) {
+			c.logger.Error("permanent event processing failure, skipping offset",
+				"event_id", event.EventID,
+				"event_type", event.EventType,
+				"offset", record.Offset,
+				"err", err,
+			)
+			return nil
+		}
 
 		c.logger.Warn("event processing failed, retrying with backoff",
 			"event_id", event.EventID,

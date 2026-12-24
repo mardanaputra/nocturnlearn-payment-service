@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"context"
 	"encoding/json"
+	"errors"
 	"io"
 	"log/slog"
 	"net/http"
@@ -67,5 +68,48 @@ func TestSupabaseRepository_UpsertEnrollment(t *testing.T) {
 	}
 	if capturedPayload.TransactionID != "trx_123" || capturedPayload.Status != "ACTIVE" {
 		t.Fatalf("unexpected payload: %+v", capturedPayload)
+	}
+}
+
+func TestSupabaseRepository_PermanentVsRetryableErrors(t *testing.T) {
+	logger := slog.New(slog.NewTextHandler(io.Discard, nil))
+	payload := domain.EnrollmentUpsertPayload{
+		UserID:        "11111111-1111-1111-1111-111111111111",
+		CourseID:      "11111111-1111-4111-8111-111111111102",
+		TransactionID: "trx_fk",
+		Status:        "ACTIVE",
+		EnrolledAt:    time.Now().UTC(),
+	}
+
+	// 409 foreign key violation must be marked permanent.
+	repo409 := NewSupabaseRepository("https://example.supabase.co", "secret", false, logger)
+	repo409.httpClient = &http.Client{
+		Transport: roundTripFunc(func(_ *http.Request) (*http.Response, error) {
+			return &http.Response{
+				StatusCode: http.StatusConflict,
+				Body:       io.NopCloser(bytes.NewBufferString(`{"code":"23503"}`)),
+				Header:     make(http.Header),
+			}, nil
+		}),
+	}
+	err := repo409.UpsertEnrollment(context.Background(), payload)
+	if !errors.Is(err, domain.ErrPermanentEventFailure) {
+		t.Fatalf("expected ErrPermanentEventFailure on 409, got %v", err)
+	}
+
+	// 503 service unavailable must remain retryable.
+	repo503 := NewSupabaseRepository("https://example.supabase.co", "secret", false, logger)
+	repo503.httpClient = &http.Client{
+		Transport: roundTripFunc(func(_ *http.Request) (*http.Response, error) {
+			return &http.Response{
+				StatusCode: http.StatusServiceUnavailable,
+				Body:       io.NopCloser(bytes.NewBufferString("unavailable")),
+				Header:     make(http.Header),
+			}, nil
+		}),
+	}
+	err = repo503.UpsertEnrollment(context.Background(), payload)
+	if err == nil || errors.Is(err, domain.ErrPermanentEventFailure) {
+		t.Fatalf("expected retryable error on 503, got %v", err)
 	}
 }

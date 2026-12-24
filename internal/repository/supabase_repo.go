@@ -84,7 +84,13 @@ func (r *SupabaseRepository) UpsertEnrollment(ctx context.Context, payload domai
 
 	if resp.StatusCode != http.StatusOK && resp.StatusCode != http.StatusCreated && resp.StatusCode != http.StatusNoContent {
 		respBody, _ := io.ReadAll(io.LimitReader(resp.Body, 2048))
-		return fmt.Errorf("supabase returned status %d: %s", resp.StatusCode, strings.TrimSpace(string(respBody)))
+		msg := strings.TrimSpace(string(respBody))
+		if resp.StatusCode >= 400 && resp.StatusCode < 500 &&
+			resp.StatusCode != http.StatusRequestTimeout &&
+			resp.StatusCode != http.StatusTooManyRequests {
+			return fmt.Errorf("%w: supabase returned status %d: %s", domain.ErrPermanentEventFailure, resp.StatusCode, msg)
+		}
+		return fmt.Errorf("supabase returned status %d: %s", resp.StatusCode, msg)
 	}
 
 	return nil

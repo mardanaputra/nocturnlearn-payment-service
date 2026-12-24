@@ -11,4 +11,5 @@ var (
 	ErrInvalidSignature        = errors.New("invalid webhook signature")
 	ErrInvalidStatusTransition = errors.New("invalid transaction status transition")
 	ErrTransactionExpired      = errors.New("transaction has expired")
+	ErrPermanentEventFailure   = errors.New("permanent event processing error")
 )
